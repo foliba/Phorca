@@ -72,10 +72,15 @@ private val BUNDLED_DATA = listOf(
         "© SoftFever and the OrcaSlicer contributors; profiles derived from Bambu Studio (Bambu Lab) and PrusaSlicer (Prusa Research)",
         "AGPL-3.0", "AGPL-3.0.txt",
     ),
+    Component(
+        "3DBenchy",
+        "#3DBenchy by Creative Tools (3dbenchy.com), designed by Daniel Norée; the sample under + → Samples, downloaded from Phorca's repository",
+        "CC0-1.0", "CC0-1.0.txt",
+    ),
 )
 
 /** Licence texts shipped in assets/licenses, by SPDX id. */
-private val LICENSE_ASSETS = mapOf("Apache-2.0" to "Apache-2.0.txt", "AGPL-3.0" to "AGPL-3.0.txt", "AGPL-3.0-only" to "AGPL-3.0.txt")
+private val LICENSE_ASSETS = mapOf("CC0-1.0" to "CC0-1.0.txt", "Apache-2.0" to "Apache-2.0.txt", "AGPL-3.0" to "AGPL-3.0.txt", "AGPL-3.0-only" to "AGPL-3.0.txt")
 
 /**
  * Reads assets/licenses/libraries.json, generated at build time by the licensee Gradle plugin from

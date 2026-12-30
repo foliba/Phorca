@@ -1,0 +1,1 @@
+• 3DBenchy sample works again: downloaded once from Phorca's repository, then available offline

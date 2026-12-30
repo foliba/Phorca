@@ -1,0 +1,1 @@
+• Das 3DBenchy-Beispiel funktioniert wieder: einmal aus dem Phorca-Repository geladen, danach offline verfügbar
