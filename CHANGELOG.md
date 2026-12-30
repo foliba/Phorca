@@ -1,12 +1,13 @@
 # Changelog
 
-## 0.5.7 — 3DBenchy built in
+## 0.5.7 — 3DBenchy from Phorca's repository
 
 ### Samples
-- **+ → Samples → 3DBenchy** is now built into the app and works offline. 0.5.5 and 0.5.6 downloaded it from
-  Printables, which now asks for a Cloudflare human check before downloads, so that failed. The model is the
-  official single-part #3DBenchy by Creative Tools, public domain (CC0 1.0) since February 2025, packed to 1.2 MB
-  (vertices on a 0.01 mm grid, `tools/pack_mesh.py`). Credited in About & licences.
+- **+ → Samples → 3DBenchy** no longer goes through Printables, which now asks for a Cloudflare human check
+  before downloads, so the sample failed in 0.5.5 and 0.5.6. The official single-part #3DBenchy (Creative Tools,
+  public domain under CC0 1.0 since February 2025) is now kept in Phorca's repository (`samples/3DBenchy.stl`).
+  The app downloads it once (11 MB), checks its SHA-256 and keeps it, so later it works offline. It is not part
+  of the APK. Credited in About & licences.
 
 ## 0.5.6 — OrcaSlicer 2.5.5 profiles
 

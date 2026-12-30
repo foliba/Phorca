@@ -1,1 +1,1 @@
-• Das 3DBenchy-Beispiel ist jetzt eingebaut und funktioniert offline (+ → Samples → 3DBenchy)
+• Das 3DBenchy-Beispiel funktioniert wieder: einmal aus dem Phorca-Repository geladen, danach offline verfügbar

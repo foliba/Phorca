@@ -465,25 +465,47 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         addObjects(listOf(PlateObject.create(nextId.getAndIncrement(), s.label, mesh)))
     }
 
+    /** Where the 3DBenchy sample comes from; tests point it at a local server. */
+    @androidx.annotation.VisibleForTesting
+    var benchySource: Pair<String, String> = BENCHY_URL to BENCHY_SHA256
+
     /**
-     * The 3DBenchy, bundled with the app (assets/samples, packed by tools/pack_mesh.py from the official
-     * single-part STL; CC0 1.0 since February 2025, credited in About & licences).
+     * The 3DBenchy (public domain, credited in About & licences). It is not in the APK: the first time it is
+     * downloaded from the repository's samples folder, checked against its SHA-256 and kept on the device.
      */
     fun addBenchy() {
         viewModelScope.launch {
-            val mesh = try {
+            say("Loading the 3DBenchy…")
+            val models = try {
                 withContext(Dispatchers.IO) {
-                    getApplication<Application>().assets.open(BENCHY_ASSET).use {
-                        io.github.foliba.phorca.core.mesh.BedModelCodec.decode(it.readBytes())
+                    val (url, sha) = benchySource
+                    val file = File(getApplication<Application>().filesDir, "samples/3DBenchy.stl")
+                    if (!file.exists() || sha256(file) != sha) {
+                        val tmp = File(file.parentFile, "3DBenchy.stl.part").apply { parentFile?.mkdirs(); delete() }
+                        remoteClient.download(url, tmp, isActive = { isActive }) { }
+                        if (sha256(tmp) != sha) { tmp.delete(); throw java.io.IOException("the downloaded file is damaged") }
+                        if (!tmp.renameTo(file)) throw java.io.IOException("couldn't save it")
                     }
+                    file.inputStream().buffered().use { MeshLoader.load("3DBenchy.stl", it) }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 android.util.Log.e("Phorca", "3DBenchy sample", e)
-                say("Couldn't load the 3DBenchy: ${e.message}")
+                say("Couldn't load the 3DBenchy (${e.message ?: e.javaClass.simpleName}). It is downloaded once, so an internet connection is needed the first time.")
                 return@launch
             }
-            addObjects(listOf(PlateObject.create(nextId.getAndIncrement(), "3DBenchy", mesh)))
+            addObjects(models.map { toPlateObject(it) })
         }
+    }
+
+    private fun sha256(f: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { input ->
+            val buf = ByteArray(1 shl 16)
+            while (true) { val n = input.read(buf); if (n < 0) break; md.update(buf, 0, n) }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
     }
 
     /** Pressure advance towers on the plates, by their mesh (instances and copies share it). */
@@ -1174,7 +1196,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
-        const val BENCHY_ASSET = "samples/3DBenchy.pbed"
+        /** The 3DBenchy in the repository (samples/README.md); not part of the APK. */
+        const val BENCHY_URL = "https://raw.githubusercontent.com/foliba/Phorca/main/samples/3DBenchy.stl"
+        const val BENCHY_SHA256 = "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e"
 
         fun clampLayer(v: Int, count: Int) = min(max(v, 0), max(0, count - 1))
     }

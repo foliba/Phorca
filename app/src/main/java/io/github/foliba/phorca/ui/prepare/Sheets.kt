@@ -426,7 +426,7 @@ fun AddSheet(
             }
             ListItem(
                 headlineContent = { Text("3DBenchy") },
-                supportingContent = { Text("The classic test boat (public domain)") },
+                supportingContent = { Text("The classic test boat (public domain, 11 MB download the first time)") },
                 leadingContent = { Icon(Icons.Outlined.Sailing, null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 modifier = Modifier.padding(horizontal = 4.dp).clip(MaterialTheme.shapes.medium).clickable(onClick = onBenchy),

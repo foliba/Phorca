@@ -74,7 +74,7 @@ private val BUNDLED_DATA = listOf(
     ),
     Component(
         "3DBenchy",
-        "#3DBenchy by Creative Tools (3dbenchy.com), designed by Daniel Norée; the sample under + → Samples",
+        "#3DBenchy by Creative Tools (3dbenchy.com), designed by Daniel Norée; the sample under + → Samples, downloaded from Phorca's repository",
         "CC0-1.0", "CC0-1.0.txt",
     ),
 )
