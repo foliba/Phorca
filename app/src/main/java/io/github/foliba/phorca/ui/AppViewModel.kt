@@ -652,7 +652,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun importBrowserDownload(url: String, userAgent: String?, contentDisposition: String?, mimeType: String?, cookies: String?) {
         val page = _remote.value as? RemoteImportState.Browser ?: return
         val model = page.model
-        val name = android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType)
+        // not URLUtil.guessFileName: it turns "boat.stl" served as application/octet-stream into "boat.bin"
+        val name = io.github.foliba.phorca.core.models.DownloadName.of(url, contentDisposition)
+            ?: android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType)
         val ext = name.substringAfterLast('.', "").lowercase()
         if (!url.startsWith("http")) {
             _remote.value = page.copy(note = "Phorca can't take this download. Try the download button of a single file.")
