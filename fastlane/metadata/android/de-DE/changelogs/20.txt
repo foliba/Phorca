@@ -1,0 +1,1 @@
+• Das 3DBenchy-Beispiel ist jetzt eingebaut und funktioniert offline (+ → Samples → 3DBenchy)

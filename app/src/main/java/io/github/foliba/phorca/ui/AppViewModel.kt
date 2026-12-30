@@ -465,8 +465,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         addObjects(listOf(PlateObject.create(nextId.getAndIncrement(), s.label, mesh)))
     }
 
-    /** The 3DBenchy on Printables: shows its author and licence and downloads the original model. */
-    fun addBenchy() = openModelLink(BENCHY_URL)
+    /**
+     * The 3DBenchy, bundled with the app (assets/samples, packed by tools/pack_mesh.py from the official
+     * single-part STL; CC0 1.0 since February 2025, credited in About & licences).
+     */
+    fun addBenchy() {
+        viewModelScope.launch {
+            val mesh = try {
+                withContext(Dispatchers.IO) {
+                    getApplication<Application>().assets.open(BENCHY_ASSET).use {
+                        io.github.foliba.phorca.core.mesh.BedModelCodec.decode(it.readBytes())
+                    }
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("Phorca", "3DBenchy sample", e)
+                say("Couldn't load the 3DBenchy: ${e.message}")
+                return@launch
+            }
+            addObjects(listOf(PlateObject.create(nextId.getAndIncrement(), "3DBenchy", mesh)))
+        }
+    }
 
     /** Pressure advance towers on the plates, by their mesh (instances and copies share it). */
     private val paTowers = java.util.IdentityHashMap<io.github.foliba.phorca.core.mesh.Mesh, PaTower>()
@@ -1156,7 +1174,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
-        const val BENCHY_URL = "https://www.printables.com/model/3161-3d-benchy"
+        const val BENCHY_ASSET = "samples/3DBenchy.pbed"
 
         fun clampLayer(v: Int, count: Int) = min(max(v, 0), max(0, count - 1))
     }

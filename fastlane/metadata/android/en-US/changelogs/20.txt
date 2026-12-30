@@ -1,0 +1,1 @@
+• 3DBenchy sample is now built in and works offline (+ → Samples → 3DBenchy)
