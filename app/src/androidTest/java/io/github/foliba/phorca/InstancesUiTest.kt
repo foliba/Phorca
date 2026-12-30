@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,6 +39,13 @@ class InstancesUiTest {
             assertTrue("instances ${objs[i].id} and ${objs[j].id} are $gap mm apart", gap >= spacing - 1e-6)
         }
     }
+
+    /**
+     * Presses a button right after typing: the keyboard is still sliding in and moves the sheet, so a tap at the
+     * button's old position can miss it. The click action doesn't depend on where the button is drawn.
+     */
+    private fun androidx.compose.ui.test.SemanticsNodeInteraction.clickWhileKeyboardMoves() =
+        performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
 
     /** Waits for a node to be on screen (sheets slide in), failing with [what]. */
     private fun waitDisplayed(what: String, matcher: SemanticsMatcher, unmerged: Boolean = false) {
@@ -70,7 +78,7 @@ class InstancesUiTest {
         rule.onNodeWithText("Instances").performClick()
         rule.onNodeWithTag("instanceCount").performTextReplacement("999")
         rule.onNodeWithText("Only $max fit on bed 1.").assertExists() // the keyboard may cover it
-        rule.onNodeWithText("Place $max").performClick()
+        rule.onNodeWithText("Place $max").clickWhileKeyboardMoves()
         rule.waitForIdle()
         assertEquals(1, vm.beds.value.size)
         assertEquals(max, vm.objects.value.size)
@@ -78,7 +86,7 @@ class InstancesUiTest {
         // A smaller count
         rule.onNodeWithText("Instances").performClick()
         rule.onNodeWithTag("instanceCount").performTextReplacement("4")
-        rule.onNodeWithText("Place 4").performClick()
+        rule.onNodeWithText("Place 4").clickWhileKeyboardMoves()
         rule.waitForIdle()
         assertEquals(4, vm.objects.value.size)
         assertSpaced(vm.objects.value, spacing)
