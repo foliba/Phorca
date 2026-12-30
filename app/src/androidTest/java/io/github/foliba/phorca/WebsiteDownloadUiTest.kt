@@ -69,8 +69,9 @@ class WebsiteDownloadUiTest {
         lateinit var vm: AppViewModel
         rule.activityRule.scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
         val server = MockWebServer()
+        val seen = java.util.concurrent.CopyOnWriteArrayList<String>()
         server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.path.also { seen.add("$it cookie=${request.getHeader("Cookie")}") }) {
                 // the "human check" sets a cookie, then the page starts the download
                 "/model/1-tetra/files" -> MockResponse().setHeader("Content-Type", "text/html")
                     .setBody("<html><body><script>document.cookie='cf_clearance=ok; path=/'; location.href='/download/tetra.stl';</script></body></html>")
@@ -88,10 +89,14 @@ class WebsiteDownloadUiTest {
             val model = RemoteModel("Printables", "1", "Tetra", "tester", "CC0", "$base/model/1-tetra", emptyList(), emptyList())
             rule.runOnUiThread { vm.clearPlate(); vm.openWebsitePage(model, "$base/model/1-tetra/files") }
             rule.onNodeWithTag("websitePage").assertIsDisplayed()
-            rule.waitUntil(30_000) { vm.remote.value == null && (vm.pending.value != null || vm.objects.value.isNotEmpty()) }
+            try {
+                rule.waitUntil(30_000) { vm.remote.value == null && (vm.pending.value != null || vm.objects.value.isNotEmpty()) }
+            } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+                throw AssertionError("not imported: state ${vm.remote.value}, requests $seen", e)
+            }
             rule.waitUntil(10_000) { vm.objects.value.any { it.name == "tetra" } }
             assertEquals(10.0, vm.objects.value.first { it.name == "tetra" }.size.z, 1e-6)
-            assertTrue("the download was fetched with the page's cookie", server.requestCount >= 2)
+            assertTrue("the download was fetched with the page's cookie: $seen", seen.any { it.startsWith("/download/tetra.stl cookie=") && "cf_clearance=ok" in it })
         } finally {
             rule.runOnUiThread { vm.closeRemote(); vm.clearPlate() }
             server.shutdown()
