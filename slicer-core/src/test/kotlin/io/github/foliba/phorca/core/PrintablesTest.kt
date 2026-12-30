@@ -82,6 +82,17 @@ class PrintablesTest {
         val m = src.fetchModel("1")
         val refused = assertFailsWith<ModelSourceException> { src.downloadUrl(m, m.files[0]) }
         assertEquals(ModelSourceException.Reason.DOWNLOAD_REFUSED, refused.reason)
+
+        // since December 2026: downloads need a Cloudflare Turnstile token from Printables' web page
+        val turnstile = PrintablesSource(
+            fake(
+                """{"data":{"print":{"id":"1","name":"x","stls":[{"id":"5","name":"a.stl","fileSize":1}]}}}""",
+                """{"data":{"getDownloadLink":{"ok":false,"errors":[{"field":"non_field_error","messages":["turnstile_verification_failed"]}],"output":null}}}""",
+            ),
+        )
+        val tm = turnstile.fetchModel("1")
+        val human = assertFailsWith<ModelSourceException> { turnstile.downloadUrl(tm, tm.files[0]) }
+        assertEquals(ModelSourceException.Reason.HUMAN_CHECK, human.reason)
     }
 
     /** Talks to the real Printables API. Runs only when PRINTABLES_LIVE=1 (set in CI, which has internet access). */

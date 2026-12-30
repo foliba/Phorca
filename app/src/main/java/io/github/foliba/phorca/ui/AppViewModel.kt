@@ -77,6 +77,8 @@ sealed interface RemoteImportState {
     data class Failed(val message: String, val pageUrl: String? = null, val model: RemoteModel? = null) : RemoteImportState
     data class Choose(val model: RemoteModel) : RemoteImportState
     data class Downloading(val model: RemoteModel, val fileName: String, val done: Long, val total: Long) : RemoteImportState
+    /** The model's page on the website, inside the app: the site's human check passes there, and its downloads are imported. */
+    data class Browser(val model: RemoteModel, val url: String, val note: String? = null) : RemoteImportState
 }
 
 /** Auto cut in progress: the user picks the face the part lies on, then the part is cut to fit. */
@@ -581,8 +583,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val loaded = ArrayList<PlateObject>()
             val failed = ArrayList<String>()
             var before = 0L
+            var humanCheck = false
             try {
                 for (f in files) {
+                    if (humanCheck) break
                     _remote.value = RemoteImportState.Downloading(model, f.name, before, total)
                     try {
                         val models = withContext(Dispatchers.IO) {
@@ -604,7 +608,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: ModelSourceException) {
-                        failed.add(e.message ?: f.name)
+                        if (e.reason == ModelSourceException.Reason.HUMAN_CHECK) humanCheck = true else failed.add(e.message ?: f.name)
                     } catch (e: Throwable) {
                         if (!isActive) throw CancellationException()
                         android.util.Log.e("Phorca", "Download failed", e)
@@ -618,6 +622,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             }
             dir.deleteRecursively()
+            if (humanCheck && loaded.isEmpty()) {
+                // the website's own page can pass the check: open it, and import what the user downloads there
+                _remote.value = RemoteImportState.Browser(model, filesPage(model))
+                return@launch
+            }
             if (loaded.isEmpty()) {
                 _remote.value = RemoteImportState.Failed(
                     "Nothing could be imported.\n" + failed.joinToString("\n"), model.pageUrl, null,
@@ -627,6 +636,68 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _remote.value = null
             if (failed.isNotEmpty()) say("Some files failed: " + failed.joinToString("; "))
             beginPlacement(loaded)
+        }
+    }
+
+    private fun filesPage(model: RemoteModel) = model.pageUrl.trimEnd('/') + "/files"
+
+    /** Shows a website page for [model] as after a human check (tests use a local page). */
+    @androidx.annotation.VisibleForTesting
+    fun openWebsitePage(model: RemoteModel, url: String) { _remote.value = RemoteImportState.Browser(model, url) }
+
+    /**
+     * A download started on the model's page shown in the app ([RemoteImportState.Browser]): fetched with the page's
+     * cookies, loaded and placed. STL, OBJ, 3MF and ZIP archives of them.
+     */
+    fun importBrowserDownload(url: String, userAgent: String?, contentDisposition: String?, mimeType: String?, cookies: String?) {
+        val page = _remote.value as? RemoteImportState.Browser ?: return
+        val model = page.model
+        // not URLUtil.guessFileName: it turns "boat.stl" served as application/octet-stream into "boat.bin"
+        val name = io.github.foliba.phorca.core.models.DownloadName.of(url, contentDisposition)
+            ?: android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType)
+        val ext = name.substringAfterLast('.', "").lowercase()
+        if (!url.startsWith("http")) {
+            _remote.value = page.copy(note = "Phorca can't take this download. Try the download button of a single file.")
+            return
+        }
+        if (ext !in setOf("stl", "obj", "3mf", "zip")) {
+            _remote.value = page.copy(note = "$name isn't a model file Phorca can open (STL, OBJ, 3MF or a ZIP of them).")
+            return
+        }
+        remoteJob?.cancel()
+        remoteJob = viewModelScope.launch {
+            _remote.value = RemoteImportState.Downloading(model, name, 0, 0)
+            val dir = File(getApplication<Application>().cacheDir, "downloads/${model.id}").apply { mkdirs() }
+            val models = try {
+                withContext(Dispatchers.IO) {
+                    val dest = File(dir, name.replace(Regex("[^A-Za-z0-9._-]+"), "_"))
+                    val headers = buildMap {
+                        if (!cookies.isNullOrBlank()) put("Cookie", cookies)
+                        if (!userAgent.isNullOrBlank()) put("User-Agent", userAgent)
+                        put("Referer", page.url)
+                    }
+                    var last = 0L
+                    remoteClient.download(url, dest, isActive = { isActive }, headers = headers) { n ->
+                        val now = System.currentTimeMillis()
+                        if (now - last > 100) { last = now; _remote.value = RemoteImportState.Downloading(model, name, n, 0) }
+                    }
+                    ensureActive()
+                    try { dest.inputStream().buffered().use { MeshLoader.load(name, it) } } finally { dest.delete() }
+                }
+            } catch (e: CancellationException) {
+                dir.deleteRecursively()
+                throw e
+            } catch (e: Throwable) {
+                android.util.Log.e("Phorca", "Download from the page failed", e)
+                dir.deleteRecursively()
+                _remote.value = page.copy(note = "Couldn't import $name: ${e.message ?: e.javaClass.simpleName}")
+                return@launch
+            }
+            dir.deleteRecursively()
+            _remote.value = null
+            val objs = models.map { toPlateObject(it) }
+            reportIgnored(name, models)
+            beginPlacement(objs)
         }
     }
 

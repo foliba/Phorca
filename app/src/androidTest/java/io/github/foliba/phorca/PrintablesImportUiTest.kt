@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -82,7 +83,17 @@ class PrintablesImportUiTest {
         import.assertIsEnabled()
         import.performClick()
 
-        rule.waitUntil(180_000) { vm.remote.value == null && (vm.pending.value != null || vm.objects.value.isNotEmpty()) }
+        rule.waitUntil(180_000) {
+            vm.remote.value is io.github.foliba.phorca.ui.RemoteImportState.Browser ||
+                vm.remote.value == null && (vm.pending.value != null || vm.objects.value.isNotEmpty())
+        }
+        // Printables asks for a browser human check before downloads: the model's page opens in the app instead
+        if (vm.remote.value is io.github.foliba.phorca.ui.RemoteImportState.Browser) {
+            rule.onNodeWithTag("websitePage").assertIsDisplayed()
+            rule.onNodeWithText("Printables wants to check that you're a person", substring = true).assertIsDisplayed()
+            rule.runOnUiThread { vm.closeRemote() }
+            return
+        }
         when (vm.pending.value?.step) {
             PendingPlacement.Step.OVERSIZE -> rule.onNodeWithText("Scale to fit").performClick()
             PendingPlacement.Step.REPLACE_OR_ADD -> rule.onNodeWithText("Add to plate").performClick()

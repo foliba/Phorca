@@ -25,7 +25,8 @@ object MeshLoader {
         val base = fileName.substringAfterLast('/').substringBeforeLast('.').ifBlank { "Model" }
         val bytes = input.readBytes()
         val models = when {
-            lower.endsWith(".3mf") || isZip(bytes) -> load3mf(bytes, base)
+            lower.endsWith(".3mf") -> load3mf(bytes, base)
+            isZip(bytes) -> if (is3mf(bytes)) load3mf(bytes, base) else loadArchive(bytes)
             lower.endsWith(".obj") -> listOf(LoadedModel(base, loadObj(bytes)))
             else -> listOf(LoadedModel(base, loadStl(bytes)))
         }
@@ -35,6 +36,30 @@ object MeshLoader {
     }
 
     private fun isZip(b: ByteArray) = b.size > 4 && b[0] == 'P'.code.toByte() && b[1] == 'K'.code.toByte()
+
+    /** A 3MF is a ZIP with a model part; anything else is a plain archive of model files. */
+    private fun is3mf(b: ByteArray): Boolean {
+        var found = false
+        ZipReader.read(b, { it.lowercase().endsWith(".model") }) { _, _ -> found = true }
+        return found
+    }
+
+    /**
+     * A plain ZIP archive, e.g. Printables' "download all": every STL, OBJ and 3MF in it (other files, such as
+     * pictures and STEP, are skipped). Nested folders are fine; macOS resource forks are ignored.
+     */
+    private fun loadArchive(bytes: ByteArray): List<LoadedModel> {
+        val out = ArrayList<LoadedModel>()
+        ZipReader.read(bytes, { n ->
+            val l = n.lowercase()
+            !l.startsWith("__macosx/") && !l.substringAfterLast('/').startsWith("._") &&
+                (l.endsWith(".stl") || l.endsWith(".obj") || l.endsWith(".3mf"))
+        }) { name, data ->
+            runCatching { load(name.substringAfterLast('/'), data.inputStream()) }.onSuccess { out.addAll(it) }
+        }
+        if (out.isEmpty()) throw IOException("No STL, OBJ or 3MF files in this archive")
+        return out
+    }
 
     // ---------------------------------------------------------------- STL
 

@@ -77,6 +77,7 @@ fun PhorcaAppUi(vm: AppViewModel) {
             onCancelDownload = { vm.cancelRemote() },
             onClose = { vm.closeRemote() },
             onTryAnotherLink = { vm.closeRemote(); vm.openLinkPrompt() },
+            onBrowserDownload = { url, ua, cd, mime, cookies -> vm.importBrowserDownload(url, ua, cd, mime, cookies) },
         )
         return
     }

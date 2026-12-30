@@ -50,8 +50,9 @@ class RemoteModelClient(private val context: Context) {
      * Downloads [url] to [dest]. [onBytes] receives the bytes read so far; [isActive] is polled so the
      * download stops promptly when the user cancels. Blocking.
      */
-    fun download(url: String, dest: File, isActive: () -> Boolean, onBytes: (Long) -> Unit) {
-        val req = Request.Builder().url(url).header("User-Agent", userAgent).build()
+    fun download(url: String, dest: File, isActive: () -> Boolean, headers: Map<String, String> = emptyMap(), onBytes: (Long) -> Unit) {
+        val req = Request.Builder().url(url).header("User-Agent", userAgent)
+            .apply { headers.forEach { (k, v) -> header(k, v) } }.build()
         val call = http.newCall(req)
         call.execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("Download failed (HTTP ${resp.code})")

@@ -16,7 +16,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/** Imports a real Printables model through the app's OkHttp client. Skipped when Printables can't be reached. */
+/**
+ * Imports a real Printables model through the app's OkHttp client. Skipped when Printables can't be reached.
+ * Since December 2026 Printables asks for a browser human check (Cloudflare Turnstile) before downloads from apps:
+ * the refusal must then be recognised as such, so that the app opens the model's page instead.
+ */
 @RunWith(AndroidJUnit4::class)
 class PrintablesOnDeviceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -34,7 +38,14 @@ class PrintablesOnDeviceTest {
         val stl = model.files.first { it.kind == RemoteFileKind.STL }
         val dest = File(context.cacheDir, "benchy-test.stl")
         var last = 0L
-        client.download(source.downloadUrl(model, stl), dest, isActive = { true }) { last = it }
+        val url = try {
+            source.downloadUrl(model, stl)
+        } catch (e: ModelSourceException) {
+            assertEquals("a refused download must be recognised as the human check", ModelSourceException.Reason.HUMAN_CHECK, e.reason)
+            assertNotNull(runBlocking { client.preview(stl.previewUrl!!) })
+            return
+        }
+        client.download(url, dest, isActive = { true }) { last = it }
         assertEquals(stl.sizeBytes, last)
         val loaded = dest.inputStream().use { MeshLoader.load(stl.name, it) }
         assertTrue(loaded.single().mesh.triangleCount > 1000)

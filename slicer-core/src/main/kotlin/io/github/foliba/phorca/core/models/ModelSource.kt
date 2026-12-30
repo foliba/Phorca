@@ -40,7 +40,12 @@ data class RemoteModel(
 )
 
 class ModelSourceException(message: String, val reason: Reason) : Exception(message) {
-    enum class Reason { BAD_LINK, NOT_FOUND, PAID, BLOCKED, NETWORK, DOWNLOAD_REFUSED, UNEXPECTED }
+    enum class Reason {
+        BAD_LINK, NOT_FOUND, PAID, BLOCKED, NETWORK, DOWNLOAD_REFUSED,
+        /** The site wants a browser check that the user is a person (e.g. Cloudflare Turnstile) before downloads. */
+        HUMAN_CHECK,
+        UNEXPECTED,
+    }
 }
 
 data class HttpResponse(val code: Int, val body: String)
