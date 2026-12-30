@@ -11,7 +11,7 @@ import java.util.zip.ZipInputStream
  */
 object ProfilePack {
     /** The OrcaSlicer version the app's built-in catalog and bed graphics come from. */
-    const val BUNDLED_VERSION = "2.5.2"
+    const val BUNDLED_VERSION = "2.5.5"
 
     /** Pack format the app understands; the workflow writes it into manifest.json. */
     const val FORMAT = 1

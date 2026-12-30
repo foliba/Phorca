@@ -41,7 +41,7 @@ class PrintStats(
 )
 
 /** Written into the G-code header; must equal the app's versionName (checked by a unit test). */
-const val PHORCA_VERSION = "0.5.5"
+const val PHORCA_VERSION = "0.5.6"
 
 /**
  * Turns ordered tool paths into G-code: travel/retraction handling, extrusion amounts,

@@ -31,7 +31,7 @@ class OrcaMapperTest {
     }
 
     @Test
-    fun catalogIsFromOrcaSlicer252() {
+    fun catalogIsFromOrcaSlicer255() {
         val c = catalog
         // Printers and presets added between 2.5.0 and 2.5.2
         for (n in listOf("BenFab 450 0.4 nozzle", "Qidi X-Smart 5 0.4 nozzle", "Sovol SV08 MAX 1.0 nozzle")) {
@@ -41,7 +41,11 @@ class OrcaMapperTest {
         // 2.5.0: SV08 nozzles default to their own process presets; Prusa XL deretraction speed fixed
         assertEquals("0.20mm Standard @Sovol SV08 0.4 nozzle", c.get(OrcaKind.PRINTER, "Sovol SV08 0.4 nozzle")!!["default_print_profile"])
         assertEquals("25", c.get(OrcaKind.PRINTER, "Prusa XL 0.4 nozzle")!!["deretraction_speed"]?.split(",", ";")?.first()?.trim()?.removeSuffix(".0"))
-        assertTrue(c.names(OrcaKind.PRINTER).size >= 1643)
+        // Printers added in 2.5.5
+        for (n in listOf("Anycubic Kobra 3 Max V2 0.4 nozzle", "Prusa MK4S MMU3 0.4 nozzle", "Namma ANA 300X 0.4 nozzle - COPY MODE")) {
+            assertTrue(c.get(OrcaKind.PRINTER, n) != null, n)
+        }
+        assertTrue(c.names(OrcaKind.PRINTER).size >= 1718)
     }
 
     @Test

@@ -1,0 +1,2 @@
+• Eingebaute Profile aus OrcaSlicer 2.5.5: 75 weitere Drucker (Namma, Anycubic Kobra 3 Max V2, Prusa MK4S MMU3), 528 weitere Filamente, aktualisierte Profile
+• Bettgrafiken für die Namma-Drucker

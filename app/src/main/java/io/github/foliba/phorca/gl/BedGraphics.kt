@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
 class BedGraphics(val key: String, val model: Mesh?, val texture: Bitmap?)
 
 /**
- * The bed files: baked into the app (assets/beds, made by tools/gen_bed_assets.py from OrcaSlicer 2.5.2), or
+ * The bed files: baked into the app (assets/beds, made by tools/gen_bed_assets.py from OrcaSlicer 2.5.5), or
  * from a downloaded profile pack ([packBeds], the pack's beds folder) when newer profiles were downloaded.
  */
 object BedAssets {
