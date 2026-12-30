@@ -1,8 +1,6 @@
 package io.github.foliba.phorca
 
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.foliba.phorca.core.models.RemoteModel
@@ -88,7 +86,7 @@ class WebsiteDownloadUiTest {
             val base = server.url("/").toString().trimEnd('/')
             val model = RemoteModel("Printables", "1", "Tetra", "tester", "CC0", "$base/model/1-tetra", emptyList(), emptyList())
             rule.runOnUiThread { vm.clearPlate(); vm.openWebsitePage(model, "$base/model/1-tetra/files") }
-            rule.onNodeWithTag("websitePage").assertIsDisplayed()
+            // no on-screen check of the page: it can finish loading, downloading and closing before the check runs
             try {
                 rule.waitUntil(30_000) { vm.remote.value == null && (vm.pending.value != null || vm.objects.value.isNotEmpty()) }
             } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
