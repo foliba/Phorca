@@ -1,0 +1,2 @@
+• Built-in profiles from OrcaSlicer 2.5.5: 75 more printers (Namma, Anycubic Kobra 3 Max V2, Prusa MK4S MMU3), 528 more filaments, updated presets
+• Bed graphics for the Namma printers

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.6 — OrcaSlicer 2.5.5 profiles
+
+### Profiles
+- The built-in printer, filament and process profiles and bed graphics are now from **OrcaSlicer 2.5.5** (were
+  2.5.2): 75 more printers (Namma ANA and EVA series, Anycubic Kobra 3 Max V2, Prusa MK4S MMU3), 528 more
+  filaments and 123 more process presets; 97 printers and 388 filaments updated. Nothing was removed.
+- New bed graphics for the Namma printers; the Anycubic Kobra 3 Max bed texture is updated.
+- Profiles you downloaded earlier at start-up (OrcaSlicer 2.5.3 to 2.5.5) are replaced by the built-in ones once
+  they are not newer.
+
 ## 0.5.5 — pressure advance, calibration tower, 3DBenchy
 
 ### Requirements

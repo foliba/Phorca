@@ -56,6 +56,10 @@
 "model": "Anycubic/Anycubic Kobra 3 Max_buildplate_model.pbed",
 "texture": "Anycubic/Anycubic Kobra 3 Max_buildplate_texture.svg"
 },
+"Anycubic Kobra 3 Max V2": {
+"model": "Anycubic/Anycubic Kobra 3 Max_buildplate_model.pbed",
+"texture": "Anycubic/Anycubic Kobra 3 Max_buildplate_texture.svg"
+},
 "Anycubic Kobra 3 V2": {
 "model": "Anycubic/Anycubic Kobra 3 V2_buildplate_model.pbed",
 "texture": "Anycubic/Anycubic Kobra 3 V2_buildplate_texture.svg"
@@ -936,6 +940,54 @@
 "model": "Meltingplot/mbl480-printbed.pbed",
 "texture": "Meltingplot/mbl-480-texture.svg"
 },
+"Namma ANA 300 HT": {
+"model": "Namma/Namma 300_buildplate_model.pbed",
+"texture": "Namma/Namma 300_buildplate_texture.png"
+},
+"Namma ANA 300G": {
+"model": "Namma/Namma 300_buildplate_model.pbed",
+"texture": "Namma/Namma 300_buildplate_texture.png"
+},
+"Namma ANA 300X": {
+"model": "Namma/Namma 300_buildplate_model.pbed",
+"texture": "Namma/Namma 300_buildplate_texture.png"
+},
+"Namma ANA 300X COPY MODE": {
+"model": "Namma/Namma 300 COPY_buildplate_model.pbed",
+"texture": "Namma/Namma 300 COPY_buildplate_texture.png"
+},
+"Namma ANA 300X MIRROR MODE": {
+"model": "Namma/Namma 300 MIRROR_buildplate_model.pbed",
+"texture": "Namma/Namma 300 MIRROR_buildplate_texture.png"
+},
+"Namma ANA 300X V2": {
+"model": "Namma/Namma 300_buildplate_model.pbed",
+"texture": "Namma/Namma 300_buildplate_texture.png"
+},
+"Namma ANA 300X V2 COPY MODE": {
+"model": "Namma/Namma 300 COPY_buildplate_model.pbed",
+"texture": "Namma/Namma 300 COPY_buildplate_texture.png"
+},
+"Namma ANA 300X V2 MIRROR MODE": {
+"model": "Namma/Namma 300 MIRROR_buildplate_model.pbed",
+"texture": "Namma/Namma 300 MIRROR_buildplate_texture.png"
+},
+"Namma ANA 600X": {
+"model": "Namma/Namma 600_buildplate_model.pbed",
+"texture": "Namma/Namma 600_buildplate_texture.png"
+},
+"Namma ANA 600X COPY MODE": {
+"model": "Namma/Namma 600 COPY_buildplate_model.pbed",
+"texture": "Namma/Namma 600 COPY_buildplate_texture.png"
+},
+"Namma ANA 600X MIRROR MODE": {
+"model": "Namma/Namma 600 MIRROR_buildplate_model.pbed",
+"texture": "Namma/Namma 600 MIRROR_buildplate_texture.png"
+},
+"Namma Lucy 300Y": {
+"model": "Namma/Namma 300_buildplate_model.pbed",
+"texture": "Namma/Namma 300_buildplate_texture.png"
+},
 "OpenEYE Peacock V2": {
 "model": "OpenEYE/Plate.pbed"
 },
@@ -1008,6 +1060,14 @@
 "texture": "Prusa/mk4s.svg"
 },
 "Prusa MK4S HF": {
+"model": "Prusa/mk4_bed.pbed",
+"texture": "Prusa/mk4s.svg"
+},
+"Prusa MK4S MMU3": {
+"model": "Prusa/mk4_bed.pbed",
+"texture": "Prusa/mk4s.svg"
+},
+"Prusa MK4S MMU3 HF": {
 "model": "Prusa/mk4_bed.pbed",
 "texture": "Prusa/mk4s.svg"
 },

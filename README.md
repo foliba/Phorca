@@ -67,7 +67,7 @@ the OrcaSlicer printer profiles (AGPL-3.0).
 - "Add from OrcaSlicer library": any of OrcaSlicer's 1,600+ printers with its default process and filament
 
 Synced presets only store differences to OrcaSlicer's system presets, so the app bundles those
-(`slicer-core/src/main/resources/orca/system_presets.json.gz`, currently from OrcaSlicer 2.5.2). Regenerate after an OrcaSlicer update with
+(`slicer-core/src/main/resources/orca/system_presets.json.gz`, currently from OrcaSlicer 2.5.5). Regenerate after an OrcaSlicer update with
 `tools/gen_orca_catalog.py <OrcaSlicer>/resources/profiles`.
 
 ## Built-in presets

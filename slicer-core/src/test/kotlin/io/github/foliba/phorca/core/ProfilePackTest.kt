@@ -35,7 +35,9 @@ class ProfilePackTest {
         assertNull(ProfilePack.stableVersion("v2.6.0-beta"))
         assertNull(ProfilePack.stableVersion("nightly-builds"))
         assertTrue(ProfilePack.isNewer("2.10.0", "2.9.9"))
-        assertTrue(ProfilePack.isNewer("2.5.3", ProfilePack.BUNDLED_VERSION))
+        assertTrue(ProfilePack.isNewer("2.5.6", ProfilePack.BUNDLED_VERSION))
+        // a downloaded pack of the built-in version (or older) is not used
+        assertFalse(ProfilePack.isNewer("2.5.5", ProfilePack.BUNDLED_VERSION))
         assertFalse(ProfilePack.isNewer("2.5.2", "2.5.2"))
         assertFalse(ProfilePack.isNewer("2.5", "2.5.0"))
     }
