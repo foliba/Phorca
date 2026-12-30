@@ -64,6 +64,13 @@ class PrintablesSource(private val http: HttpPost) : ModelSource {
         val messages = (res["errors"] as? JsonArray).orEmpty()
             .flatMap { ((it as? JsonObject)?.get("messages") as? JsonArray).orEmpty() }
             .mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+        // Since December 2026 Printables asks for a Cloudflare Turnstile token (made by its web page) with downloads
+        if (messages.any { "turnstile" in it.lowercase() }) {
+            throw ModelSourceException(
+                "Printables wants to check that you're a person before downloading ${file.name}.",
+                ModelSourceException.Reason.HUMAN_CHECK,
+            )
+        }
         throw ModelSourceException(
             "Printables didn't allow downloading ${file.name}" +
                 if (messages.isNotEmpty()) " (${messages.joinToString()})." else ".",

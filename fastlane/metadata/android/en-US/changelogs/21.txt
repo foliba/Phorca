@@ -1,0 +1,2 @@
+• Printables import works again: when Printables asks to check that you're a person, the model page opens in the app; tap a file's download button and Phorca imports it
+• ZIP archives of STL/OBJ/3MF files can be opened

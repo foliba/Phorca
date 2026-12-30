@@ -58,6 +58,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -140,6 +141,7 @@ fun RemoteImportScreen(
     onCancelDownload: () -> Unit,
     onClose: () -> Unit,
     onTryAnotherLink: () -> Unit,
+    onBrowserDownload: (url: String, userAgent: String?, contentDisposition: String?, mimeType: String?, cookies: String?) -> Unit = { _, _, _, _, _ -> },
 ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
@@ -160,6 +162,7 @@ fun RemoteImportScreen(
                 }
                 is RemoteImportState.Choose -> FileChooser(state.model, null, loadPreview, isMetered, onImport, onCancelDownload)
                 is RemoteImportState.Downloading -> FileChooser(state.model, state, loadPreview, isMetered, onImport, onCancelDownload)
+                is RemoteImportState.Browser -> WebsitePage(state, onBrowserDownload)
             }
         }
     }
@@ -289,12 +292,19 @@ private fun FileChooser(
                 if (download != null) {
                     Text("Downloading ${download.fileName}", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(
-                        progress = { (download.done.toFloat() / download.total).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    // the size is unknown for downloads started on the website's page
+                    if (download.total > 0) {
+                        LinearProgressIndicator(
+                            progress = { (download.done.toFloat() / download.total).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${formatBytes(download.done)} of ${formatBytes(download.total)}", style = MaterialTheme.typography.bodySmall,
+                        Text(
+                            if (download.total > 0) "${formatBytes(download.done)} of ${formatBytes(download.total)}" else formatBytes(download.done),
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         OutlinedButton(onClick = onCancelDownload) { Text("Cancel") }
                     }
@@ -375,5 +385,57 @@ private fun FileRow(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+/**
+ * The model's page on the website, inside the app. Printables asks for a browser check that the user is a person
+ * (Cloudflare Turnstile) before downloads, which only its own page can pass. The user taps the site's download
+ * button; the download is handed to Phorca ([onDownload]) with the page's cookies, instead of the phone's
+ * downloads.
+ */
+@android.annotation.SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun WebsitePage(
+    state: RemoteImportState.Browser,
+    onDownload: (url: String, userAgent: String?, contentDisposition: String?, mimeType: String?, cookies: String?) -> Unit,
+) {
+    val latest = androidx.compose.runtime.rememberUpdatedState(onDownload)
+    Column(Modifier.fillMaxSize()) {
+        Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Text(
+                    "Printables wants to check that you're a person before downloading. Tap the download button of a file " +
+                        "below (confirm the check if it asks); Phorca imports it.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                state.note?.let {
+                    Spacer(Modifier.height(6.dp))
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+        androidx.compose.ui.viewinterop.AndroidView(
+            modifier = Modifier.fillMaxSize().testTag("websitePage"),
+            factory = { ctx ->
+                android.webkit.WebView(ctx).apply {
+                    val web = this
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    // the human check runs in a frame from Cloudflare, which needs its cookies
+                    android.webkit.CookieManager.getInstance().apply {
+                        setAcceptCookie(true)
+                        setAcceptThirdPartyCookies(web, true)
+                    }
+                    webViewClient = android.webkit.WebViewClient()
+                    setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+                        val cookies = runCatching { android.webkit.CookieManager.getInstance().getCookie(url) }.getOrNull()
+                        latest.value(url, userAgent, contentDisposition, mimeType, cookies)
+                    }
+                    loadUrl(state.url)
+                }
+            },
+            onRelease = { it.destroy() },
+        )
     }
 }

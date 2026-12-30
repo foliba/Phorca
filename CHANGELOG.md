@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.8 — Printables import works again
+
+### Printables
+- Since December 2026 Printables asks for a browser check that you're a person (Cloudflare Turnstile) before it
+  gives out download links, so importing from a Printables link failed ("Printables didn't allow downloading …").
+  Phorca now recognises that check and opens the model's Printables page inside the app: tap the download button of
+  a file there (and confirm the check if it asks), and Phorca imports the file instead of saving it to the phone.
+  Looking up the model and choosing its files work as before.
+- ZIP archives open too (for example Printables' "Download all"): every STL, OBJ and 3MF inside is imported;
+  pictures and other files are skipped.
+
 ## 0.5.7 — 3DBenchy from Phorca's repository
 
 ### Samples
